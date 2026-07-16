@@ -1,0 +1,800 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Before You Go: Travel Emergency Planner</title>
+<style>
+  :root{
+    --ink:#2b2620;
+    --sub:#6b6358;
+    --line:#e4dfd6;
+    --paper:#fffdf8;
+    --panel:#f7f4ed;
+    --accent:#6d5a44;
+    --accent-dark:#524335;
+    --warn-bg:#fbf2e2;
+    --warn-line:#e9d4a6;
+    --warn-ink:#7a5a1e;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+    background:var(--paper);
+    color:var(--ink);
+  }
+  header{
+    padding:20px 28px 14px;
+    border-bottom:1px solid var(--line);
+  }
+  header h1{
+    margin:0 0 4px;
+    font-family:"Iowan Old Style","Georgia",serif;
+    font-size:1.4rem;
+    letter-spacing:.01em;
+  }
+  header p{
+    margin:0;
+    color:var(--sub);
+    font-size:.88rem;
+  }
+  .progress-wrap{ padding:12px 28px 0; }
+  .progress-track{ height:5px; background:var(--line); border-radius:3px; overflow:hidden; }
+  .progress-fill{ height:100%; background:var(--accent); border-radius:3px; transition:width .25s ease; }
+  .progress-label{ font-size:.72rem; color:var(--sub); margin:6px 0 0; }
+  main{ max-width:640px; margin:0 auto; padding:28px 24px 100px; }
+  .step-title{ font-family:"Iowan Old Style","Georgia",serif; font-size:1.35rem; margin:0 0 6px; }
+  .step-subtitle{ color:var(--sub); font-size:.9rem; margin:0 0 24px; line-height:1.5; }
+  .notice{
+    background:var(--warn-bg);
+    border:1px solid var(--warn-line);
+    color:var(--warn-ink);
+    border-radius:8px;
+    padding:12px 14px;
+    font-size:.83rem;
+    line-height:1.5;
+    margin:0 0 22px;
+  }
+  .field{ margin-bottom:20px; }
+  .field label.field-label{ display:block; font-size:.82rem; font-weight:600; color:var(--ink); margin-bottom:5px; }
+  .field .hint{ font-size:.76rem; font-style:italic; color:var(--sub); margin:4px 0 0; }
+  input[type=text], input[type=date], input[type=number], textarea, select{
+    width:100%;
+    font-family:inherit;
+    font-size:.92rem;
+    padding:9px 11px;
+    border:1px solid var(--line);
+    border-radius:6px;
+    background:#fffefc;
+    color:var(--ink);
+  }
+  textarea{ resize:vertical; min-height:64px; }
+  .card-options{ display:flex; flex-direction:column; gap:8px; }
+  .card-option{
+    display:flex; flex-direction:column;
+    border:1px solid var(--line); border-radius:8px;
+    padding:11px 14px; background:#fff; cursor:pointer;
+    transition:border-color .15s, background .15s;
+  }
+  .card-option input{ position:absolute; opacity:0; pointer-events:none; }
+  .card-option .opt-label{ font-size:.92rem; font-weight:600; }
+  .card-option .opt-hint{ font-size:.78rem; color:var(--sub); margin-top:2px; }
+  .card-option.is-selected{ border-color:var(--accent); background:#f3ede2; }
+  .card-option.is-selected .opt-label{ color:var(--accent-dark); }
+  .card-option:hover{ border-color:var(--accent); }
+  .nav-row{ display:flex; justify-content:space-between; align-items:center; margin-top:30px; gap:10px; }
+  button{
+    font-family:inherit; font-size:.85rem; font-weight:600;
+    padding:10px 18px; border-radius:6px; border:1px solid var(--line);
+    cursor:pointer; background:#fff; color:var(--accent-dark);
+  }
+  button.primary{ background:var(--accent-dark); color:#fff; border-color:var(--accent-dark); }
+  button:hover{ opacity:.88; }
+  button:disabled{ opacity:.35; cursor:default; }
+  .skip-link{ text-align:center; margin-top:16px; }
+  .skip-link a{ font-size:.78rem; color:var(--sub); text-decoration:underline; cursor:pointer; }
+  .review-header{
+    background:var(--panel); border:1px solid var(--line); border-radius:8px;
+    padding:18px 20px; margin-bottom:14px; font-size:.85rem; color:var(--sub); line-height:1.55;
+  }
+  .review-name{ font-family:"Iowan Old Style","Georgia",serif; font-size:1.25rem; color:var(--ink); margin:0 0 6px; }
+  .sum-section{ margin-bottom:22px; }
+  .sum-section-head{ display:flex; justify-content:space-between; align-items:baseline; border-bottom:1px solid var(--line); padding-bottom:6px; margin-bottom:10px; }
+  .sum-section-head h3{ font-size:.78rem; text-transform:uppercase; letter-spacing:.08em; font-weight:700; color:var(--accent); margin:0; }
+  .sum-section-head a{ font-size:.76rem; color:var(--sub); cursor:pointer; text-decoration:underline; }
+  .sum-line{ display:flex; gap:14px; font-size:.88rem; padding:5px 0; }
+  .sum-label{ flex:0 0 42%; color:var(--sub); }
+  .sum-value{ flex:1; color:var(--ink); }
+  .sum-empty{ font-size:.83rem; color:var(--sub); font-style:italic; }
+  .actions{ display:flex; gap:8px; flex-wrap:wrap; margin:24px 0 8px; }
+  .actions button{ font-size:.82rem; }
+  .toast{
+    position:fixed; bottom:20px; right:20px;
+    background:var(--accent-dark); color:#fff; padding:9px 16px; border-radius:6px;
+    font-size:.82rem; opacity:0; transform:translateY(8px);
+    transition:opacity .2s, transform .2s; pointer-events:none;
+  }
+  .toast.show{ opacity:1; transform:translateY(0); }
+  @media print{
+    header, .progress-wrap, .actions, .skip-link, .nav-row { display:none !important; }
+    .sum-section-head a{ display:none; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Before You Go: Travel Emergency Planner</h1>
+  <p>A short, guided way to leave the right information behind — so anyone helping you (or acting on your behalf) has what they need if illness or death happens abroad.</p>
+</header>
+
+<div class="progress-wrap">
+  <div class="progress-track"><div class="progress-fill" id="progressFill" style="width:0%"></div></div>
+  <div class="progress-label" id="progressLabel"></div>
+</div>
+
+<main id="app"></main>
+
+<div class="toast" id="toast">Copied to clipboard</div>
+
+<script>
+/* =========================================================================
+   STATE
+   Flat object keyed by field id, in-memory only for this session. When
+   wired into Focura, pre-fill STATE from anything already on file (home
+   address, existing emergency contacts, legal documents already logged,
+   etc.) — the engine automatically skips questions that are already answered.
+   ========================================================================= */
+const STATE = {};
+let currentIndex = 0;
+
+/* =========================================================================
+   FIELD HELPERS
+   ========================================================================= */
+function fieldVisible(field, state){
+  if (!field.controlledBy) return true;
+  const { fieldId, equals } = field.controlledBy;
+  const v = state[fieldId];
+  return Array.isArray(equals) ? equals.includes(v) : v === equals;
+}
+
+function renderField(field, state){
+  const wrap = document.createElement('div');
+  wrap.className = 'field';
+  wrap.dataset.fieldId = field.id;
+  if (!fieldVisible(field, state)) wrap.style.display = 'none';
+
+  if (field.type === 'cards') {
+    if (field.label) {
+      const l = document.createElement('label');
+      l.className = 'field-label';
+      l.textContent = field.label;
+      wrap.appendChild(l);
+    }
+    const group = document.createElement('div');
+    group.className = 'card-options';
+    field.options.forEach(opt => {
+      const optLabel = document.createElement('label');
+      optLabel.className = 'card-option';
+      if (state[field.id] === opt.value) optLabel.classList.add('is-selected');
+      optLabel.innerHTML = `
+        <input type="radio" name="${field.id}" value="${opt.value}" ${state[field.id]===opt.value?'checked':''}>
+        <span class="opt-label">${opt.label}</span>
+        ${opt.hint ? `<span class="opt-hint">${opt.hint}</span>` : ''}
+      `;
+      group.appendChild(optLabel);
+    });
+    group.addEventListener('change', (e) => {
+      group.querySelectorAll('.card-option').forEach(el => el.classList.remove('is-selected'));
+      e.target.closest('.card-option').classList.add('is-selected');
+      updateConditionals();
+    });
+    wrap.appendChild(group);
+    if (field.hint) {
+      const h = document.createElement('div');
+      h.className = 'hint';
+      h.textContent = field.hint;
+      wrap.appendChild(h);
+    }
+    return wrap;
+  }
+
+  const label = document.createElement('label');
+  label.className = 'field-label';
+  label.setAttribute('for', field.id);
+  label.textContent = field.label;
+  wrap.appendChild(label);
+
+  let input;
+  if (field.type === 'select') {
+    input = document.createElement('select');
+    input.id = field.id;
+    const blank = document.createElement('option');
+    blank.value = ''; blank.textContent = field.placeholder || 'Select…';
+    input.appendChild(blank);
+    field.options.forEach(opt => {
+      const o = document.createElement('option');
+      o.value = opt.value; o.textContent = opt.label;
+      if (state[field.id] === opt.value) o.selected = true;
+      input.appendChild(o);
+    });
+    input.addEventListener('change', updateConditionals);
+  } else if (field.type === 'textarea') {
+    input = document.createElement('textarea');
+    input.id = field.id;
+    input.placeholder = field.placeholder || '';
+    input.value = state[field.id] || '';
+  } else if (field.type === 'number') {
+    input = document.createElement('input');
+    input.type = 'number';
+    input.id = field.id;
+    input.placeholder = field.placeholder || '';
+    input.value = state[field.id] || '';
+  } else if (field.type === 'date') {
+    input = document.createElement('input');
+    input.type = 'date';
+    input.id = field.id;
+    input.value = state[field.id] || '';
+  } else {
+    input = document.createElement('input');
+    input.type = 'text';
+    input.id = field.id;
+    input.placeholder = field.placeholder || '';
+    input.value = state[field.id] || '';
+  }
+  wrap.appendChild(input);
+
+  if (field.hint) {
+    const h = document.createElement('div');
+    h.className = 'hint';
+    h.textContent = field.hint;
+    wrap.appendChild(h);
+  }
+  return wrap;
+}
+
+function updateConditionals(){
+  const container = document.getElementById('fieldsContainer');
+  if (!container) return;
+  const snapshot = { ...STATE };
+  getCurrentStep().fields.forEach(f => { snapshot[f.id] = readFieldValue(f); });
+  container.querySelectorAll('.field').forEach(el => {
+    const fid = el.dataset.fieldId;
+    const field = getCurrentStep().fields.find(f => f.id === fid);
+    if (field) el.style.display = fieldVisible(field, snapshot) ? '' : 'none';
+  });
+}
+
+function readFieldValue(field){
+  if (field.type === 'cards') {
+    const checked = document.querySelector(`input[name="${field.id}"]:checked`);
+    return checked ? checked.value : '';
+  }
+  const el = document.getElementById(field.id);
+  return el ? el.value.trim() : '';
+}
+
+/* =========================================================================
+   STEP DEFINITIONS
+   Branch points: dependents at home, travel insurance, legal documents in
+   place, and whether to add end-of-life/repatriation notes here. Everything
+   else is a short, mostly-optional step so a simple solo trip can be
+   finished in a few minutes, while someone with dependents, conditions, and
+   no existing paperwork sees the fuller version.
+   ========================================================================= */
+const STEPS = [
+  {
+    id: 'intro',
+    title: "Let's get your trip details on record.",
+    subtitle: "This takes about 5–10 minutes. You'll only see questions relevant to your situation, and everything except your emergency contact is optional.",
+    fields: [
+      { id:'travelerName', type:'text', label:'Whose trip is this?', placeholder:'Leave blank if this is for yourself' },
+      { id:'pronounSet', type:'select', label:'Pronouns to use in the summary', options:[
+        {value:'male', label:'He / him'}, {value:'female', label:'She / her'}, {value:'neutral', label:'They / them'}
+      ]}
+    ]
+  },
+  {
+    id: 'trip-basics',
+    title: 'Trip basics',
+    fields: [
+      { id:'destinations', type:'text', label:'Where are you going?', placeholder:'Countries / cities on the itinerary' },
+      { id:'departureDate', type:'date', label:'Departure date' },
+      { id:'returnDate', type:'date', label:'Expected return date' },
+      { id:'tripPurpose', type:'select', label:'Purpose of trip', options:[
+        {value:'leisure', label:'Leisure / vacation'}, {value:'business', label:'Business'},
+        {value:'volunteer', label:'Volunteer / mission trip'}, {value:'study', label:'Study abroad'}, {value:'other', label:'Other'}
+      ]},
+      { id:'travelingWith', type:'text', label:'Traveling alone or with others?', placeholder:'Solo, with a partner, a tour group, family, etc.' }
+    ]
+  },
+  {
+    id: 'itinerary-details',
+    title: 'Itinerary details',
+    subtitle: "Optional, but this is what makes you findable if something goes wrong.",
+    fields: [
+      { id:'accommodationDetails', type:'textarea', label:'Where will you be staying?', placeholder:'Hotel names/addresses, or how you\'ll be sharing updates (e.g., a shared trip app)' },
+      { id:'flightDetails', type:'textarea', label:'Flight or transportation details', placeholder:'Airlines and flight numbers, or a booking reference' },
+      { id:'localContact', type:'text', label:'Any local contact abroad?', placeholder:'A host, tour operator, or organization contact at the destination' }
+    ]
+  },
+  {
+    id: 'emergency-contacts',
+    title: 'Emergency contacts',
+    subtitle: "Who should be called first if something happens?",
+    fields: [
+      { id:'primaryContactName', type:'text', label:'Primary emergency contact — name' },
+      { id:'primaryContactPhone', type:'text', label:'Primary emergency contact — phone', placeholder:'Include country code' },
+      { id:'primaryContactRelationship', type:'text', label:'Relationship', placeholder:'Spouse, parent, sibling, friend' },
+      { id:'secondaryContactName', type:'text', label:'Secondary contact — name (optional)' },
+      { id:'secondaryContactPhone', type:'text', label:'Secondary contact — phone (optional)' }
+    ]
+  },
+  {
+    id: 'dependents-check',
+    title: 'Are you leaving anyone in your care behind?',
+    fields: [
+      { id:'hasDependents', type:'cards', options:[
+        {value:'yes', label:'Yes', hint:'Children, pets, or others who need care while I\'m away'},
+        {value:'no', label:'No dependents to arrange for'}
+      ]}
+    ]
+  },
+  {
+    id: 'dependents-details',
+    title: 'Care arrangements at home',
+    showIf: s => s.hasDependents === 'yes',
+    fields: [
+      { id:'caregiverName', type:'text', label:'Who is caring for them while you\'re away?' },
+      { id:'caregiverContact', type:'text', label:'Caregiver\'s phone number' },
+      { id:'homeCareNotes', type:'textarea', label:'Other home details (optional)', placeholder:'House-sitting, mail hold, plant watering — note where any access codes are kept rather than writing them here' }
+    ]
+  },
+  {
+    id: 'health',
+    title: 'Health & medical',
+    subtitle: "The essentials a doctor abroad would want fast.",
+    fields: [
+      { id:'bloodType', type:'text', label:'Blood type (optional)' },
+      { id:'allergies', type:'text', label:'Allergies (optional)', placeholder:'Medication or food allergies' },
+      { id:'hasMedicalConditions', type:'select', label:'Any ongoing medical conditions or regular medications?', options:[
+        {value:'yes', label:'Yes'}, {value:'no', label:'No'}
+      ]},
+      { id:'medicalConditions', type:'textarea', label:'Conditions', placeholder:'e.g. diabetes, heart condition, epilepsy', controlledBy:{fieldId:'hasMedicalConditions', equals:'yes'} },
+      { id:'medications', type:'textarea', label:'Medications & dosages', controlledBy:{fieldId:'hasMedicalConditions', equals:'yes'} },
+      { id:'physicianContact', type:'text', label:'Doctor\'s name & phone (optional)' },
+      { id:'preferredHospital', type:'text', label:'Preferred hospital, if you have one (optional)' }
+    ]
+  },
+  {
+    id: 'insurance-check',
+    title: 'Do you have travel insurance for this trip?',
+    fields: [
+      { id:'hasTravelInsurance', type:'cards', options:[
+        {value:'yes', label:'Yes'}, {value:'no', label:'No'}, {value:'unsure', label:'Not sure / need to check'}
+      ]}
+    ]
+  },
+  {
+    id: 'insurance-details',
+    title: 'Travel insurance details',
+    showIf: s => s.hasTravelInsurance === 'yes',
+    fields: [
+      { id:'insuranceProvider', type:'text', label:'Provider' },
+      { id:'policyNumber', type:'text', label:'Policy number', hint:'Also worth keeping a photo of the card on your phone.' },
+      { id:'emergencyAssistancePhone', type:'text', label:'24/7 emergency assistance number', hint:'Usually printed on the insurance card — this is the number to call first, before a hospital bill is incurred.' },
+      { id:'coverageIncludesEvacuation', type:'select', label:'Does it cover medical evacuation and repatriation?', options:[
+        {value:'yes', label:'Yes'}, {value:'no', label:'No'}, {value:'unsure', label:'Not sure'}
+      ], hint:'This is the coverage that matters most in a worst-case scenario abroad.' }
+    ]
+  },
+  {
+    id: 'legal',
+    title: 'Legal readiness',
+    subtitle: "Who's authorized to act on your behalf if you can't?",
+    fields: [
+      { id:'emergencyDecisionMaker', type:'text', label:'Who would you want making medical or legal decisions on your behalf if you couldn\'t?', hint:'Matters most if you become seriously injured or incapacitated abroad.' },
+      { id:'hasLegalDocs', type:'select', label:'Do you have a will and/or power of attorney documents?', options:[
+        {value:'yes', label:'Yes'}, {value:'no', label:'No'}, {value:'unsure', label:'Not sure'}
+      ]},
+      { id:'willLocation', type:'text', label:'Where is your will kept?', controlledBy:{fieldId:'hasLegalDocs', equals:'yes'} },
+      { id:'powerOfAttorneyLocation', type:'text', label:'Where are your power of attorney documents kept?', controlledBy:{fieldId:'hasLegalDocs', equals:'yes'} },
+      { id:'advanceDirective', type:'text', label:'Living will / advance directive location (optional)', controlledBy:{fieldId:'hasLegalDocs', equals:'yes'} }
+    ]
+  },
+  {
+    id: 'endoflife-check',
+    title: 'One more sensitive question.',
+    subtitle: "If something happened to you abroad, should this document also capture your end-of-life wishes?",
+    fields: [
+      { id:'wantsEndOfLifeNotes', type:'cards', options:[
+        {value:'yes', label:'Yes, add a few notes here'},
+        {value:'no', label:'No — that\'s already covered elsewhere', hint:'e.g. in Focura\'s Funeral & Service Wishes Planner'}
+      ]}
+    ]
+  },
+  {
+    id: 'repatriation-details',
+    title: 'End-of-life & repatriation wishes',
+    subtitle: "Being abroad adds one extra decision that doesn't usually come up at home: whether remains should be brought back.",
+    showIf: s => s.wantsEndOfLifeNotes === 'yes',
+    fields: [
+      { id:'dispositionAbroadPreference', type:'select', label:'If you died abroad, would you want to be brought home?', options:[
+        {value:'repatriate', label:'Yes, repatriate remains home'},
+        {value:'local', label:'Local burial or cremation is acceptable'},
+        {value:'unsure', label:'Not sure / let family decide'}
+      ]},
+      { id:'organDonorStatus', type:'select', label:'Organ donor status', options:[
+        {value:'registered', label:'Registered donor'}, {value:'no', label:'Not a donor'}, {value:'unsure', label:'Not sure'}
+      ]},
+      { id:'endOfLifeNotes', type:'textarea', label:'Anything else specific to being abroad? (optional)', placeholder:'e.g. concerns about cost, specific requests for the trip companions or embassy' }
+    ]
+  },
+  {
+    id: 'consulate',
+    title: 'Consulate & registration',
+    fields: [
+      { id:'homeCountry', type:'text', label:'Home country (for embassy/consulate lookup)' },
+      { id:'registeredWithEmbassy', type:'select', label:'Registered with a traveler safety program?', options:[
+        {value:'yes', label:'Yes'}, {value:'no', label:'No'}, {value:'unsure', label:'Not sure'}
+      ], hint:'Many countries offer free registration (e.g. US STEP, Registration of Canadians Abroad) so the embassy can reach you or your family in an emergency.' },
+      { id:'consulateNotes', type:'textarea', label:'Anything else for the embassy or consulate? (optional)' }
+    ]
+  },
+  {
+    id: 'financial-access',
+    title: 'Financial access',
+    subtitle: "So bills and accounts can still be managed if you're unreachable.",
+    fields: [
+      { id:'financialPOA', type:'text', label:'Who can access funds or pay bills on your behalf if needed? (optional)' },
+      { id:'bankDocumentsLocation', type:'text', label:'Where are your account/financial documents kept? (optional)', hint:'Note the location, not the actual account numbers.' },
+      { id:'creditCardsToNotify', type:'textarea', label:'Cards or accounts to notify in an emergency (optional)', placeholder:'Bank/card names only — not numbers' },
+      { id:'autopayNotes', type:'textarea', label:'Bills on autopay worth knowing about (optional)' }
+    ]
+  },
+  {
+    id: 'documents',
+    title: 'Important documents',
+    fields: [
+      { id:'passportNumber', type:'text', label:'Passport number (optional)', hint:'For security, many travelers prefer to just note where a scanned copy is kept instead of writing the number here.' },
+      { id:'passportExpiry', type:'date', label:'Passport expiry date (optional)' },
+      { id:'visaInfo', type:'text', label:'Visa information (optional)' },
+      { id:'documentCopiesLocation', type:'text', label:'Where are copies of your ID/passport/tickets kept?', placeholder:'Physical and/or digital location' },
+      { id:'digitalAccessNotes', type:'textarea', label:'Digital access notes (optional)', placeholder:'Who could access important accounts if needed, and how (e.g. via a password manager) — don\'t write passwords here' }
+    ]
+  },
+  {
+    id: 'special-considerations',
+    title: 'Special considerations',
+    subtitle: "Optional, but helpful for anyone assisting you in an unfamiliar place.",
+    fields: [
+      { id:'dietaryReligiousNeeds', type:'textarea', label:'Dietary or religious needs (optional)' },
+      { id:'languageSpoken', type:'text', label:'Languages spoken / interpreter needs (optional)' },
+      { id:'culturalReligiousCareNotes', type:'textarea', label:'Cultural or religious care preferences if hospitalized (optional)' }
+    ]
+  },
+  {
+    id: 'finalNotes',
+    title: 'Anything else?',
+    fields: [
+      { id:'finalNotes', type:'textarea', label:'Anything else you\'d like a trusted contact to know? (optional)' }
+    ]
+  }
+];
+
+/* =========================================================================
+   ENGINE
+   ========================================================================= */
+function visibleSteps(){ return STEPS.filter(s => !s.showIf || s.showIf(STATE)); }
+function getCurrentStep(){ return visibleSteps()[currentIndex]; }
+function saveCurrentStepValues(){
+  const step = getCurrentStep();
+  if (!step) return;
+  step.fields.forEach(f => { STATE[f.id] = readFieldValue(f); });
+}
+
+function renderApp(){
+  const vSteps = visibleSteps();
+  const app = document.getElementById('app');
+  app.innerHTML = '';
+
+  if (currentIndex >= vSteps.length) {
+    renderReview();
+    updateProgress(vSteps.length, vSteps.length);
+    return;
+  }
+
+  const step = vSteps[currentIndex];
+  updateProgress(currentIndex, vSteps.length);
+
+  const title = document.createElement('h2');
+  title.className = 'step-title';
+  title.textContent = step.title;
+  app.appendChild(title);
+
+  if (step.subtitle) {
+    const sub = document.createElement('p');
+    sub.className = 'step-subtitle';
+    sub.textContent = step.subtitle;
+    app.appendChild(sub);
+  }
+
+  if (step.id === 'intro') {
+    const notice = document.createElement('div');
+    notice.className = 'notice';
+    notice.textContent = "This document will end up containing sensitive details — passport info, insurance numbers, financial notes. Plan to store the finished copy somewhere secure (a sealed envelope with a trusted contact, an encrypted note, a password manager) rather than leaving it loose in your luggage.";
+    app.appendChild(notice);
+  }
+
+  const fieldsContainer = document.createElement('div');
+  fieldsContainer.id = 'fieldsContainer';
+  step.fields.forEach(f => fieldsContainer.appendChild(renderField(f, STATE)));
+  app.appendChild(fieldsContainer);
+
+  const nav = document.createElement('div');
+  nav.className = 'nav-row';
+  const backBtn = document.createElement('button');
+  backBtn.textContent = '← Back';
+  backBtn.disabled = currentIndex === 0;
+  backBtn.addEventListener('click', () => { saveCurrentStepValues(); currentIndex--; renderApp(); window.scrollTo(0,0); });
+
+  const nextBtn = document.createElement('button');
+  nextBtn.className = 'primary';
+  nextBtn.textContent = (currentIndex === vSteps.length - 1) ? 'Review summary →' : 'Next →';
+  nextBtn.addEventListener('click', () => { saveCurrentStepValues(); currentIndex++; renderApp(); window.scrollTo(0,0); });
+
+  nav.appendChild(backBtn);
+  nav.appendChild(nextBtn);
+  app.appendChild(nav);
+
+  const skip = document.createElement('div');
+  skip.className = 'skip-link';
+  skip.innerHTML = '<a id="finishNow">Finish now and generate a summary with what I\'ve answered so far</a>';
+  app.appendChild(skip);
+  document.getElementById('finishNow').addEventListener('click', () => {
+    saveCurrentStepValues();
+    currentIndex = visibleSteps().length;
+    renderApp();
+    window.scrollTo(0,0);
+  });
+}
+
+function updateProgress(idx, total){
+  const pct = total ? Math.min(100, Math.round((idx / total) * 100)) : 0;
+  document.getElementById('progressFill').style.width = pct + '%';
+  document.getElementById('progressLabel').textContent = idx >= total ? 'Review' : `Step ${idx + 1} of ${total}`;
+}
+
+function jumpToStep(stepId){
+  const vSteps = visibleSteps();
+  const idx = vSteps.findIndex(s => s.id === stepId);
+  if (idx >= 0) { currentIndex = idx; renderApp(); window.scrollTo(0,0); }
+}
+
+/* =========================================================================
+   SUMMARY GENERATION
+   ========================================================================= */
+const OPTION_LABELS = {};
+STEPS.forEach(s => s.fields.forEach(f => {
+  if (f.options) {
+    OPTION_LABELS[f.id] = {};
+    f.options.forEach(o => OPTION_LABELS[f.id][o.value] = o.label);
+  }
+}));
+function optLabel(fieldId, value){
+  if (!value) return '';
+  return (OPTION_LABELS[fieldId] && OPTION_LABELS[fieldId][value]) || value;
+}
+function fmtDate(dateStr){
+  if (!dateStr) return '';
+  const d = new Date(dateStr + 'T00:00:00');
+  if (isNaN(d)) return dateStr;
+  return d.toLocaleDateString('en-US', { year:'numeric', month:'long', day:'numeric' });
+}
+
+function buildSections(){
+  const s = STATE;
+  const sections = [];
+
+  sections.push({ id:'trip-basics', title:'Trip Basics', lines:[
+    ['Destinations', s.destinations],
+    ['Departure', fmtDate(s.departureDate)],
+    ['Expected return', fmtDate(s.returnDate)],
+    ['Purpose', optLabel('tripPurpose', s.tripPurpose)],
+    ['Traveling with', s.travelingWith]
+  ]});
+
+  sections.push({ id:'itinerary-details', title:'Itinerary', lines:[
+    ['Accommodation', s.accommodationDetails],
+    ['Flights / transportation', s.flightDetails],
+    ['Local contact', s.localContact]
+  ]});
+
+  sections.push({ id:'emergency-contacts', title:'Emergency Contacts', lines:[
+    ['Primary contact', s.primaryContactName],
+    ['Primary contact phone', s.primaryContactPhone],
+    ['Relationship', s.primaryContactRelationship],
+    ['Secondary contact', s.secondaryContactName],
+    ['Secondary contact phone', s.secondaryContactPhone]
+  ]});
+
+  const depLines = [['Dependents at home', optLabel('hasDependents', s.hasDependents)]];
+  if (s.hasDependents === 'yes') {
+    depLines.push(['Caregiver', s.caregiverName]);
+    depLines.push(['Caregiver phone', s.caregiverContact]);
+    depLines.push(['Home care notes', s.homeCareNotes]);
+  }
+  sections.push({ id:'dependents-check', title:'Home & Dependents', lines:depLines });
+
+  sections.push({ id:'health', title:'Health & Medical', lines:[
+    ['Blood type', s.bloodType],
+    ['Allergies', s.allergies],
+    ['Ongoing conditions / medications', optLabel('hasMedicalConditions', s.hasMedicalConditions)],
+    ['Conditions', s.medicalConditions],
+    ['Medications', s.medications],
+    ['Doctor', s.physicianContact],
+    ['Preferred hospital', s.preferredHospital]
+  ]});
+
+  const insLines = [['Travel insurance', optLabel('hasTravelInsurance', s.hasTravelInsurance)]];
+  if (s.hasTravelInsurance === 'yes') {
+    insLines.push(['Provider', s.insuranceProvider]);
+    insLines.push(['Policy number', s.policyNumber]);
+    insLines.push(['24/7 emergency number', s.emergencyAssistancePhone]);
+    insLines.push(['Covers evacuation/repatriation', optLabel('coverageIncludesEvacuation', s.coverageIncludesEvacuation)]);
+  }
+  sections.push({ id:'insurance-check', title:'Travel Insurance', lines:insLines });
+
+  sections.push({ id:'legal', title:'Legal Readiness', lines:[
+    ['Decision-maker if incapacitated', s.emergencyDecisionMaker],
+    ['Will / POA in place', optLabel('hasLegalDocs', s.hasLegalDocs)],
+    ['Will location', s.willLocation],
+    ['Power of attorney location', s.powerOfAttorneyLocation],
+    ['Advance directive location', s.advanceDirective]
+  ]});
+
+  if (s.wantsEndOfLifeNotes === 'yes') {
+    sections.push({ id:'endoflife-check', title:'End-of-Life & Repatriation Wishes', lines:[
+      ['If death occurred abroad', optLabel('dispositionAbroadPreference', s.dispositionAbroadPreference)],
+      ['Organ donor status', optLabel('organDonorStatus', s.organDonorStatus)],
+      ['Additional notes', s.endOfLifeNotes]
+    ]});
+  }
+
+  sections.push({ id:'consulate', title:'Consulate & Registration', lines:[
+    ['Home country', s.homeCountry],
+    ['Registered with a traveler safety program', optLabel('registeredWithEmbassy', s.registeredWithEmbassy)],
+    ['Notes for the embassy/consulate', s.consulateNotes]
+  ]});
+
+  sections.push({ id:'financial-access', title:'Financial Access', lines:[
+    ['Who can access funds / pay bills', s.financialPOA],
+    ['Financial documents location', s.bankDocumentsLocation],
+    ['Cards/accounts to notify', s.creditCardsToNotify],
+    ['Autopay notes', s.autopayNotes]
+  ]});
+
+  sections.push({ id:'documents', title:'Important Documents', lines:[
+    ['Passport number', s.passportNumber],
+    ['Passport expiry', fmtDate(s.passportExpiry)],
+    ['Visa information', s.visaInfo],
+    ['Document copies location', s.documentCopiesLocation],
+    ['Digital access notes', s.digitalAccessNotes]
+  ]});
+
+  sections.push({ id:'special-considerations', title:'Special Considerations', lines:[
+    ['Dietary / religious needs', s.dietaryReligiousNeeds],
+    ['Languages / interpreter needs', s.languageSpoken],
+    ['Cultural or religious care preferences', s.culturalReligiousCareNotes]
+  ]});
+
+  if (s.finalNotes) {
+    sections.push({ id:'finalNotes', title:'Additional Notes', lines:[['Notes', s.finalNotes]] });
+  }
+
+  return sections;
+}
+
+function renderReview(){
+  const app = document.getElementById('app');
+  const sections = buildSections();
+
+  const header = document.createElement('div');
+  header.className = 'review-header';
+  header.innerHTML = `
+    <div class="review-name">Travel Emergency Information${STATE.travelerName ? ' for ' + STATE.travelerName : ''}</div>
+    This isn't a legal document — it's a quick-reference sheet. Keep it somewhere secure and update it before every trip.
+  `;
+  app.appendChild(header);
+
+  const notice = document.createElement('div');
+  notice.className = 'notice';
+  notice.textContent = "Reminder: this contains sensitive information. Share or store it securely rather than leaving a printed copy in a bag or hotel room.";
+  app.appendChild(notice);
+
+  sections.forEach(sec => {
+    const filled = sec.lines.filter(([,v]) => v);
+    const secEl = document.createElement('div');
+    secEl.className = 'sum-section';
+    const head = document.createElement('div');
+    head.className = 'sum-section-head';
+    head.innerHTML = `<h3>${sec.title}</h3><a data-jump="${sec.id}">Edit</a>`;
+    secEl.appendChild(head);
+
+    if (filled.length === 0) {
+      const empty = document.createElement('div');
+      empty.className = 'sum-empty';
+      empty.textContent = 'Not answered yet.';
+      secEl.appendChild(empty);
+    } else {
+      filled.forEach(([label, value]) => {
+        const line = document.createElement('div');
+        line.className = 'sum-line';
+        line.innerHTML = `<span class="sum-label">${label}</span><span class="sum-value">${value}</span>`;
+        secEl.appendChild(line);
+      });
+    }
+    app.appendChild(secEl);
+  });
+
+  app.querySelectorAll('[data-jump]').forEach(a => {
+    a.addEventListener('click', () => jumpToStep(a.dataset.jump));
+  });
+
+  const actions = document.createElement('div');
+  actions.className = 'actions';
+  actions.innerHTML = `
+    <button class="primary" id="copyBtn">Copy Summary</button>
+    <button id="downloadBtn">Download .txt</button>
+    <button id="printBtn">Print</button>
+    <button id="restartBtn">Start Over</button>
+  `;
+  app.appendChild(actions);
+
+  document.getElementById('copyBtn').addEventListener('click', () => {
+    navigator.clipboard.writeText(summaryText()).then(() => showToast('Copied to clipboard'));
+  });
+  document.getElementById('downloadBtn').addEventListener('click', () => {
+    const fname = (STATE.travelerName || 'my').toLowerCase().replace(/\s+/g,'-');
+    const blob = new Blob([summaryText()], { type:'text/plain' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `${fname}-travel-emergency-info.txt`;
+    a.click();
+  });
+  document.getElementById('printBtn').addEventListener('click', () => window.print());
+  document.getElementById('restartBtn').addEventListener('click', () => {
+    if (confirm('Clear all answers and start over?')) {
+      Object.keys(STATE).forEach(k => delete STATE[k]);
+      currentIndex = 0;
+      renderApp();
+      window.scrollTo(0,0);
+    }
+  });
+}
+
+function summaryText(){
+  const sections = buildSections();
+  let out = `TRAVEL EMERGENCY INFORMATION${STATE.travelerName ? ' — ' + STATE.travelerName : ''}\n`;
+  out += `(Sensitive document — store securely. Not a legal document.)\n`;
+  sections.forEach(sec => {
+    const filled = sec.lines.filter(([,v]) => v);
+    if (filled.length === 0) return;
+    out += `\n${sec.title.toUpperCase()}\n`;
+    filled.forEach(([label, value]) => { out += `${label}: ${value}\n`; });
+  });
+  return out;
+}
+
+function showToast(msg){
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 1600);
+}
+
+renderApp();
+</script>
+</body>
+</html>

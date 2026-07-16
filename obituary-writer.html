@@ -1,0 +1,785 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Obituary Writer</title>
+<style>
+  :root{
+    --ink:#2b2620;
+    --sub:#6b6358;
+    --line:#e4dfd6;
+    --paper:#fffdf8;
+    --panel:#f7f4ed;
+    --accent:#6d5a44;
+    --accent-dark:#524335;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    font-family:"Iowan Old Style","Georgia",serif;
+    background:var(--paper);
+    color:var(--ink);
+  }
+  header{
+    padding:22px 28px 16px;
+    border-bottom:1px solid var(--line);
+  }
+  header h1{
+    margin:0 0 4px;
+    font-size:1.5rem;
+    letter-spacing:.02em;
+  }
+  header p{
+    margin:0;
+    color:var(--sub);
+    font-size:.92rem;
+  }
+  .layout{
+    display:grid;
+    grid-template-columns:minmax(320px,1fr) minmax(340px,1fr);
+    gap:0;
+    min-height:calc(100vh - 78px);
+  }
+  @media (max-width:900px){
+    .layout{grid-template-columns:1fr;}
+  }
+  .form-pane{
+    padding:24px 28px 80px;
+    overflow-y:auto;
+    border-right:1px solid var(--line);
+  }
+  .preview-pane{
+    padding:24px 28px;
+    background:var(--panel);
+    position:sticky;
+    top:0;
+    align-self:start;
+    max-height:100vh;
+    overflow-y:auto;
+  }
+  fieldset{
+    border:1px solid var(--line);
+    border-radius:8px;
+    margin:0 0 18px;
+    padding:14px 16px 16px;
+    background:#fff;
+  }
+  legend{
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+    font-size:.72rem;
+    font-weight:700;
+    letter-spacing:.09em;
+    text-transform:uppercase;
+    color:var(--accent);
+    padding:0 6px;
+  }
+  .field-hint{
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+    font-size:.76rem;
+    color:var(--sub);
+    margin:-8px 0 10px;
+  }
+  .hint{
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+    font-size:.72rem;
+    font-style:italic;
+    color:var(--sub);
+    margin:3px 0 0;
+  }
+  label{
+    display:block;
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+    font-size:.78rem;
+    color:var(--sub);
+    margin:10px 0 4px;
+  }
+  label:first-of-type{margin-top:2px;}
+  input[type=text], input[type=date], input[type=number], input[type=url], textarea, select{
+    width:100%;
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+    font-size:.9rem;
+    padding:7px 9px;
+    border:1px solid var(--line);
+    border-radius:5px;
+    background:#fffefc;
+    color:var(--ink);
+  }
+  textarea{resize:vertical;min-height:52px;}
+  .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+  .row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;}
+  .checkline{
+    display:flex;align-items:center;gap:6px;margin-top:10px;
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+    font-size:.8rem;color:var(--sub);
+  }
+  .checkline input{width:auto;}
+  .child-row, .list-row{
+    border:1px dashed var(--line);
+    border-radius:6px;
+    padding:10px;
+    margin-bottom:8px;
+    position:relative;
+    background:#fffdf9;
+  }
+  .child-row .row3{margin-bottom:2px;}
+  .remove-btn{
+    position:absolute;
+    top:6px;right:6px;
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+    font-size:.7rem;
+    color:#a14f3e;
+    background:none;
+    border:none;
+    cursor:pointer;
+    padding:2px 6px;
+  }
+  .add-btn{
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+    font-size:.78rem;
+    font-weight:600;
+    color:var(--accent-dark);
+    background:#efe8da;
+    border:1px solid var(--line);
+    border-radius:5px;
+    padding:6px 10px;
+    cursor:pointer;
+    margin-top:4px;
+  }
+  .add-btn:hover{background:#e6dcc7;}
+  .preview-card{
+    background:#fff;
+    border:1px solid var(--line);
+    border-radius:8px;
+    padding:26px 28px;
+    min-height:200px;
+    box-shadow:0 1px 3px rgba(0,0,0,.04);
+  }
+  .preview-name{
+    font-weight:700;
+    font-size:1.05rem;
+    margin-bottom:10px;
+  }
+  .preview-body p{
+    margin:0 0 12px;
+    line-height:1.65;
+    font-size:.98rem;
+  }
+  .placeholder{
+    color:var(--sub);
+    font-style:italic;
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+    font-size:.85rem;
+  }
+  .actions{
+    display:flex;
+    gap:8px;
+    margin-bottom:16px;
+    flex-wrap:wrap;
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  }
+  .actions button{
+    font-size:.78rem;
+    font-weight:600;
+    padding:8px 14px;
+    border-radius:6px;
+    border:1px solid var(--line);
+    cursor:pointer;
+    background:#fff;
+    color:var(--accent-dark);
+  }
+  .actions button.primary{
+    background:var(--accent-dark);
+    color:#fff;
+    border-color:var(--accent-dark);
+  }
+  .actions button:hover{opacity:.88;}
+  .preview-title{
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+    font-size:.72rem;
+    font-weight:700;
+    letter-spacing:.09em;
+    text-transform:uppercase;
+    color:var(--accent);
+    margin-bottom:10px;
+  }
+  .wordcount{
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+    font-size:.72rem;
+    color:var(--sub);
+    margin-top:10px;
+    text-align:right;
+  }
+  .toast{
+    position:fixed;bottom:20px;right:20px;
+    background:var(--accent-dark);color:#fff;
+    padding:9px 16px;border-radius:6px;
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+    font-size:.82rem;
+    opacity:0;transform:translateY(8px);
+    transition:opacity .2s, transform .2s;
+    pointer-events:none;
+  }
+  .toast.show{opacity:1;transform:translateY(0);}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Obituary Writer</h1>
+  <p>Fill in the fields you have — anything left blank is simply left out of the final text. Preview updates live on the right.</p>
+</header>
+
+<div class="layout">
+  <!-- ================= FORM PANE ================= -->
+  <div class="form-pane">
+
+    <fieldset>
+      <legend>Name &amp; Passing</legend>
+      <div class="row3">
+        <div><label for="firstName">First name</label><input type="text" id="firstName" placeholder="John"></div>
+        <div><label for="middleName">Middle name(s)</label><input type="text" id="middleName" placeholder="Edward"></div>
+        <div><label for="lastName">Last name</label><input type="text" id="lastName" placeholder="Smith"></div>
+      </div>
+      <label for="gender">Pronouns</label>
+      <select id="gender">
+        <option value="male">He / him / his</option>
+        <option value="female">She / her / hers</option>
+        <option value="neutral">They / them / theirs</option>
+      </select>
+      <div class="row2">
+        <div><label for="placeOfDeath">Place of death</label><input type="text" id="placeOfDeath" placeholder="Southlake Regional Health Centre, Newmarket"></div>
+        <div><label for="dateOfDeath">Date of death</label><input type="date" id="dateOfDeath"></div>
+      </div>
+      <label for="age">Age (year of life, e.g. 84)</label>
+      <input type="number" id="age" min="0" max="130" placeholder="84" style="max-width:120px;">
+    </fieldset>
+
+    <fieldset>
+      <legend>Spouse</legend>
+      <div class="row2">
+        <div><label for="spouseName">Spouse's name</label><input type="text" id="spouseName" placeholder="Ann (née Scott)"></div>
+        <div><label for="yearsMarried">Years married</label><input type="number" id="yearsMarried" min="0" placeholder="60"></div>
+      </div>
+      <div class="checkline">
+        <input type="checkbox" id="spousePredeceased">
+        <label for="spousePredeceased" style="margin:0;">Spouse predeceased them</label>
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <legend>Children</legend>
+      <div class="field-hint">List in order of age. Include each child's spouse if applicable.</div>
+      <div id="childrenList"></div>
+      <button type="button" class="add-btn" id="addChild">+ Add child</button>
+    </fieldset>
+
+    <fieldset>
+      <legend>Grandchildren &amp; Great-Grandchildren</legend>
+      <label for="grandchildren">Grandchildren (comma-separated)</label>
+      <textarea id="grandchildren" placeholder="Scott, Mary, Peter, David, Chris, Steven"></textarea>
+      <label for="greatGrandchildren">Great-grandchildren (comma-separated)</label>
+      <textarea id="greatGrandchildren" placeholder="Robert, Jennifer"></textarea>
+    </fieldset>
+
+    <fieldset>
+      <legend>Siblings</legend>
+      <label for="siblingsSurviving">Surviving siblings (comma-separated)</label>
+      <textarea id="siblingsSurviving" placeholder="Margaret Eves"></textarea>
+      <label for="siblingsPredeceased">Predeceased siblings (comma-separated)</label>
+      <textarea id="siblingsPredeceased" placeholder="Norman, Richard"></textarea>
+    </fieldset>
+
+    <fieldset>
+      <legend>Parents</legend>
+      <div class="row2">
+        <div><label for="fatherName">Father's name</label><input type="text" id="fatherName" placeholder="Edward Smith"></div>
+        <div><label for="motherName">Mother's name</label><input type="text" id="motherName" placeholder="Rebecca Smith"></div>
+      </div>
+      <div class="checkline">
+        <input type="checkbox" id="parentsDeceased">
+        <label for="parentsDeceased" style="margin:0;">Both parents are deceased ("the late ___")</label>
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <legend>Life &amp; Accomplishments</legend>
+      <div class="row2">
+        <div><label for="birthDate">Birth date</label><input type="date" id="birthDate"></div>
+        <div><label for="birthPlace">Birth place</label><input type="text" id="birthPlace" placeholder="Newmarket, Ontario"></div>
+      </div>
+      <div class="hint">A hometown detail can add color — a family farm, an immigrant story, a childhood nickname.</div>
+
+      <label for="education">Education</label>
+      <textarea id="education" placeholder="Graduated summa cum laude from the University of Toronto with a business degree in 1945"></textarea>
+      <div class="hint">Write it as a full sentence: degree, institution, honors, year — e.g. "valedictorian of," "earned his PhD in," "put himself through night school for."</div>
+
+      <label for="employment">Employment / career</label>
+      <textarea id="employment" placeholder="Spent 35 years with the Provincial Government, retiring as Director of Planning in 1998"></textarea>
+      <div class="hint">Job titles, promotions, years of service, career highlights — what were they proud of?</div>
+
+      <label for="hobbies">Organizations, hobbies &amp; interests</label>
+      <textarea id="hobbies" placeholder="An avid fisherman and weekend hockey player who never missed a Leafs game"></textarea>
+      <div class="hint">What lit them up in their free time — the Saturday golf game, the garden, the annual fishing trip?</div>
+    </fieldset>
+
+    <fieldset>
+      <legend>Awards, Service &amp; Involvement</legend>
+      <div class="field-hint">Optional, but these are often the details people remember most.</div>
+
+      <label for="awards">Awards &amp; honors</label>
+      <textarea id="awards" placeholder="Named Citizen of the Year in 2003 and inducted into the local Business Hall of Fame"></textarea>
+      <div class="hint">Professional recognitions, community awards, athletic titles.</div>
+
+      <label for="militaryService">Military service</label>
+      <textarea id="militaryService" placeholder="Proudly served in the Royal Canadian Navy from 1943 to 1946, seeing action in the Atlantic"></textarea>
+      <div class="hint">Branch, rank, years, conflicts, honors or medals earned.</div>
+
+      <label for="community">Community &amp; volunteer involvement</label>
+      <textarea id="community" placeholder="A longtime member of the Newmarket Rotary Club and Sunday school teacher for over 20 years"></textarea>
+      <div class="hint">Clubs, church, boards, coaching, volunteering — what did they give their time to?</div>
+    </fieldset>
+
+    <fieldset>
+      <legend>What Made Them Memorable</legend>
+      <div class="field-hint">The details that make an obituary feel like the person, not a form letter.</div>
+
+      <label for="personality">Personality &amp; character</label>
+      <textarea id="personality" placeholder="Known for his quick wit, endless patience, and a handshake that could crack walnuts"></textarea>
+      <div class="hint">How would friends and family describe them in one breath? Funny, stubborn, generous, fiercely loyal?</div>
+
+      <label for="signaturePhrase">A saying or phrase they were known for</label>
+      <input type="text" id="signaturePhrase" placeholder="Never leave for tomorrow what you can eat today">
+      <div class="hint">A catchphrase, piece of advice, or joke they repeated often — it will read as a direct quote.</div>
+
+      <label for="passionStory">A defining memory or story</label>
+      <textarea id="passionStory" placeholder="He once drove six hours through a snowstorm to make it to his granddaughter's piano recital, arriving five minutes late but unmistakably there"></textarea>
+      <div class="hint">One specific, vivid moment says more than a list of adjectives. What story do people already tell about them?</div>
+
+      <label for="favoriteThings">Favorite things</label>
+      <textarea id="favoriteThings" placeholder="A die-hard Maple Leafs fan who insisted on watching every game from the same armchair"></textarea>
+      <div class="hint">Sports team, season, food, music, a road trip they took every year — small, specific details people will smile at.</div>
+
+      <label for="pets">Beloved pets</label>
+      <input type="text" id="pets" placeholder="his golden retriever, Duke">
+      <div class="hint">Pets are often part of the family — feel free to include them.</div>
+
+      <label for="legacy">Legacy</label>
+      <textarea id="legacy" placeholder="He taught his children and grandchildren that hard work and a good sense of humor could get you through almost anything"></textarea>
+      <div class="hint">What would they want people to remember, or the lesson they taught by example?</div>
+    </fieldset>
+
+    <fieldset>
+      <legend>Visitation</legend>
+      <div class="row3">
+        <div><label for="visitationLocation">Location</label><input type="text" id="visitationLocation" placeholder="Roadhouse &amp; Rose Funeral Home, 157 Main St. S., Newmarket"></div>
+        <div><label for="visitationDate">Date</label><input type="date" id="visitationDate"></div>
+        <div><label for="visitationTime">Time</label><input type="text" id="visitationTime" placeholder="2-4 &amp; 7-9 p.m."></div>
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <legend>Funeral / Memorial Service</legend>
+      <div class="row3">
+        <div><label for="serviceLocation">Location</label><input type="text" id="serviceLocation" placeholder="the chapel"></div>
+        <div><label for="serviceDate">Date</label><input type="date" id="serviceDate"></div>
+        <div><label for="serviceTime">Time</label><input type="text" id="serviceTime" placeholder="1:00 p.m."></div>
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <legend>Interment</legend>
+      <select id="intermentType">
+        <option value="cemetery">Burial at a cemetery</option>
+        <option value="cremation">Followed by cremation</option>
+        <option value="none">Not included</option>
+      </select>
+      <label for="cemeteryName" id="cemeteryLabel">Cemetery name</label>
+      <input type="text" id="cemeteryName" placeholder="Newmarket Cemetery">
+    </fieldset>
+
+    <fieldset>
+      <legend>Special Thanks</legend>
+      <textarea id="specialThanks" placeholder="the caring staff at Southlake"></textarea>
+    </fieldset>
+
+    <fieldset>
+      <legend>Memorial Donations</legend>
+      <input type="text" id="memorialDonations" placeholder="the Canadian Cancer Society">
+    </fieldset>
+
+    <fieldset>
+      <legend>Online Condolences</legend>
+      <input type="url" id="condolencesUrl" placeholder="www.roadhouseandrose.com">
+    </fieldset>
+
+  </div>
+
+  <!-- ================= PREVIEW PANE ================= -->
+  <div class="preview-pane">
+    <div class="preview-title">Live Preview</div>
+    <div class="actions">
+      <button class="primary" id="copyBtn">Copy Text</button>
+      <button id="downloadBtn">Download .txt</button>
+      <button id="printBtn">Print</button>
+    </div>
+    <div class="preview-card">
+      <div class="preview-name" id="previewName"></div>
+      <div class="preview-body" id="previewBody">
+        <p class="placeholder">Your obituary will appear here as you fill in the fields on the left.</p>
+      </div>
+    </div>
+    <div class="wordcount" id="wordCount"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast">Copied to clipboard</div>
+
+<script>
+/* =========================================================================
+   DATA MODEL
+   Every field below maps 1:1 to a form input by id. When this is wired
+   into Focura, `collectData()` is the seam: swap its DOM reads for reads
+   from Focura's already-captured record (decedent profile, family tree,
+   funeral home booking, etc.) and the rest of the generator is unchanged.
+   ========================================================================= */
+
+const PRONOUNS = {
+  male:    { subj:'he',   poss:'his',  obj:'him',  spouseRel:'husband', childRel:'father', childTerm:'son',      grandRel:'grandfather',      greatGrandRel:'great-grandfather' },
+  female:  { subj:'she',  poss:'her',  obj:'her',  spouseRel:'wife',    childRel:'mother', childTerm:'daughter', grandRel:'grandmother',      greatGrandRel:'great-grandmother' },
+  neutral: { subj:'they', poss:'their',obj:'them', spouseRel:'spouse',  childRel:'parent', childTerm:'child',    grandRel:'grandparent',       greatGrandRel:'great-grandparent' }
+};
+
+function ordinal(n){
+  n = parseInt(n,10);
+  if (isNaN(n)) return '';
+  const s = ['th','st','nd','rd'], v = n % 100;
+  return n + (s[(v-20)%10] || s[v] || s[0]);
+}
+
+function fmtDate(dateStr){
+  if (!dateStr) return '';
+  const d = new Date(dateStr + 'T00:00:00');
+  if (isNaN(d)) return '';
+  const weekday = d.toLocaleDateString('en-US', { weekday:'long' });
+  const month = d.toLocaleDateString('en-US', { month:'long' });
+  return `${weekday} ${month} ${ordinal(d.getDate())}, ${d.getFullYear()}`;
+}
+
+function joinList(items){
+  const list = items.filter(Boolean);
+  if (list.length === 0) return '';
+  if (list.length === 1) return list[0];
+  return list.slice(0,-1).join(', ') + ' and ' + list[list.length-1];
+}
+
+function cap(s){ return s ? s.charAt(0).toUpperCase() + s.slice(1) : s; }
+
+/* Turns a free-text field into a clean sentence: capitalized, punctuated. */
+function toSentence(text){
+  if (!text) return '';
+  let t = text.trim();
+  t = t.charAt(0).toUpperCase() + t.slice(1);
+  if (!/[.!?]$/.test(t)) t += '.';
+  return t;
+}
+
+function csv(id){
+  const raw = document.getElementById(id).value;
+  return raw.split(',').map(s => s.trim()).filter(Boolean);
+}
+
+/* ---- Children: dynamic rows ---- */
+let childRowCount = 0;
+function addChildRow(prefillName='', prefillSpouseName='', prefillRel='spouse'){
+  const wrap = document.getElementById('childrenList');
+  const id = childRowCount++;
+  const row = document.createElement('div');
+  row.className = 'child-row';
+  row.dataset.rowId = id;
+  row.innerHTML = `
+    <button type="button" class="remove-btn" data-remove="${id}">remove</button>
+    <div class="row3">
+      <div><label>Child's name</label><input type="text" class="childName" placeholder="Jack" value="${prefillName}"></div>
+      <div><label>Child's spouse</label><input type="text" class="childSpouseName" placeholder="Sarah" value="${prefillSpouseName}"></div>
+      <div><label>Relation</label>
+        <select class="childSpouseRel">
+          <option value="husband" ${prefillRel==='husband'?'selected':''}>husband</option>
+          <option value="wife" ${prefillRel==='wife'?'selected':''}>wife</option>
+          <option value="spouse" ${prefillRel==='spouse'?'selected':''}>spouse</option>
+        </select>
+      </div>
+    </div>`;
+  wrap.appendChild(row);
+  row.querySelectorAll('input, select').forEach(el => el.addEventListener('input', render));
+  row.querySelector('[data-remove]').addEventListener('click', () => { row.remove(); render(); });
+}
+document.getElementById('addChild').addEventListener('click', () => addChildRow());
+addChildRow(); // start with one row
+
+function collectChildren(){
+  return [...document.querySelectorAll('#childrenList .child-row')].map(row => ({
+    name: row.querySelector('.childName').value.trim(),
+    spouseName: row.querySelector('.childSpouseName').value.trim(),
+    spouseRel: row.querySelector('.childSpouseRel').value
+  })).filter(c => c.name);
+}
+
+/* ---- Interment label toggle ---- */
+const intermentType = document.getElementById('intermentType');
+function toggleIntermentField(){
+  const isCemetery = intermentType.value === 'cemetery';
+  document.getElementById('cemeteryLabel').style.display = isCemetery ? 'block' : 'none';
+  document.getElementById('cemeteryName').style.display = isCemetery ? 'block' : 'none';
+}
+intermentType.addEventListener('change', () => { toggleIntermentField(); render(); });
+toggleIntermentField();
+
+/* ---- Collect all data ---- */
+function val(id){ return document.getElementById(id).value.trim(); }
+
+function collectData(){
+  return {
+    firstName: val('firstName'),
+    middleName: val('middleName'),
+    lastName: val('lastName'),
+    gender: val('gender') || 'neutral',
+    placeOfDeath: val('placeOfDeath'),
+    dateOfDeath: val('dateOfDeath'),
+    age: val('age'),
+    spouseName: val('spouseName'),
+    yearsMarried: val('yearsMarried'),
+    spousePredeceased: document.getElementById('spousePredeceased').checked,
+    children: collectChildren(),
+    grandchildren: csv('grandchildren'),
+    greatGrandchildren: csv('greatGrandchildren'),
+    siblingsSurviving: csv('siblingsSurviving'),
+    siblingsPredeceased: csv('siblingsPredeceased'),
+    fatherName: val('fatherName'),
+    motherName: val('motherName'),
+    parentsDeceased: document.getElementById('parentsDeceased').checked,
+    birthDate: val('birthDate'),
+    birthPlace: val('birthPlace'),
+    education: val('education'),
+    employment: val('employment'),
+    hobbies: val('hobbies'),
+    awards: val('awards'),
+    militaryService: val('militaryService'),
+    community: val('community'),
+    personality: val('personality'),
+    signaturePhrase: val('signaturePhrase'),
+    passionStory: val('passionStory'),
+    favoriteThings: val('favoriteThings'),
+    pets: val('pets'),
+    legacy: val('legacy'),
+    visitationLocation: val('visitationLocation'),
+    visitationDate: val('visitationDate'),
+    visitationTime: val('visitationTime'),
+    serviceLocation: val('serviceLocation'),
+    serviceDate: val('serviceDate'),
+    serviceTime: val('serviceTime'),
+    intermentType: val('intermentType'),
+    cemeteryName: val('cemeteryName'),
+    specialThanks: val('specialThanks'),
+    memorialDonations: val('memorialDonations'),
+    condolencesUrl: val('condolencesUrl')
+  };
+}
+
+/* =========================================================================
+   GENERATOR — builds obituary paragraphs from the data model, following
+   the structure of the Roadhouse & Rose guide. Any field left empty is
+   quietly omitted rather than leaving a blank/placeholder in the text.
+   ========================================================================= */
+function generate(data){
+  const p = PRONOUNS[data.gender] || PRONOUNS.neutral;
+  const fullName = [data.firstName, data.middleName, data.lastName].filter(Boolean).join(' ');
+  const sentences = [];
+
+  // --- Opening: death line ---
+  let opening = '';
+  if (fullName) opening += fullName + ' ';
+  opening += 'passed away peacefully';
+  if (data.placeOfDeath) opening += ` at ${data.placeOfDeath}`;
+  if (data.dateOfDeath) opening += ` on ${fmtDate(data.dateOfDeath)}`;
+  if (data.age) opening += `, in ${p.poss} ${ordinal(data.age)} year`;
+  opening += '.';
+  sentences.push(opening);
+
+  // --- Spouse ---
+  if (data.spouseName) {
+    let s = data.spousePredeceased ? `Predeceased by ${p.poss} loving ${p.spouseRel}, ${data.spouseName}` : `Loving ${p.spouseRel}`;
+    if (!data.spousePredeceased) {
+      s += data.yearsMarried ? ` of ${data.yearsMarried} years of ${data.spouseName}` : ` of ${data.spouseName}`;
+    }
+    sentences.push(s + '.');
+  }
+
+  // --- Children ---
+  if (data.children.length) {
+    const parts = data.children.map(c => {
+      let entry = c.name;
+      if (c.spouseName) entry += ` and ${p.poss} ${c.spouseRel} ${c.spouseName}`;
+      return entry;
+    });
+    sentences.push(`Beloved ${p.childRel} of ${joinList(parts)}.`);
+  }
+
+  // --- Grandchildren ---
+  if (data.grandchildren.length) {
+    sentences.push(`Proud ${p.grandRel} of ${joinList(data.grandchildren)}.`);
+  }
+
+  // --- Great-grandchildren ---
+  if (data.greatGrandchildren.length) {
+    sentences.push(`${cap(p.greatGrandRel)} of ${joinList(data.greatGrandchildren)}.`);
+  }
+
+  // --- Siblings ---
+  if (data.siblingsSurviving.length) {
+    sentences.push(`Survived by ${p.poss} sibling${data.siblingsSurviving.length>1?'s':''} ${joinList(data.siblingsSurviving)}.`);
+  }
+  if (data.siblingsPredeceased.length) {
+    sentences.push(`Predeceased by ${p.poss} sibling${data.siblingsPredeceased.length>1?'s':''} ${joinList(data.siblingsPredeceased)}.`);
+  }
+
+  // --- Parents ---
+  if (data.fatherName || data.motherName) {
+    const parents = joinList([data.fatherName, data.motherName]);
+    sentences.push(`${cap(p.childTerm)} of ${data.parentsDeceased ? 'the late ' : ''}${parents}.`);
+  }
+
+  const bio = sentences.join(' ');
+
+  // --- Life story paragraph ---
+  const lifeSentences = [];
+  if (data.birthDate || data.birthPlace) {
+    let s = `${fullName || cap(p.subj)} was born`;
+    if (data.birthDate) s += ` on ${fmtDate(data.birthDate)}`;
+    if (data.birthPlace) s += ` in ${data.birthPlace}`;
+    lifeSentences.push(s + '.');
+  }
+  if (data.education) lifeSentences.push(toSentence(data.education));
+  if (data.employment) lifeSentences.push(toSentence(data.employment));
+  if (data.awards) lifeSentences.push(toSentence(data.awards));
+  if (data.militaryService) lifeSentences.push(toSentence(data.militaryService));
+  if (data.community) lifeSentences.push(toSentence(data.community));
+  if (data.hobbies) lifeSentences.push(toSentence(data.hobbies));
+  const lifeParagraph = lifeSentences.join(' ');
+
+  // --- "What made them memorable" paragraph ---
+  const memorableSentences = [];
+  if (data.personality) memorableSentences.push(toSentence(data.personality));
+  if (data.signaturePhrase) {
+    memorableSentences.push(`${cap(p.subj)} was known for saying, "${data.signaturePhrase.trim().replace(/["“”]/g,'')}."`);
+  }
+  if (data.passionStory) memorableSentences.push(toSentence(data.passionStory));
+  if (data.favoriteThings) memorableSentences.push(toSentence(data.favoriteThings));
+  if (data.pets) memorableSentences.push(`${cap(p.subj)} was devoted to ${data.pets}.`);
+  if (data.legacy) memorableSentences.push(toSentence(data.legacy));
+  const memorableParagraph = memorableSentences.join(' ');
+
+  // --- Funeral details paragraph ---
+  const funeralSentences = [];
+  if (data.visitationLocation || data.visitationDate || data.visitationTime) {
+    let s = 'Friends may call';
+    if (data.visitationLocation) s += ` at ${data.visitationLocation}`;
+    if (data.visitationDate) s += ` on ${fmtDate(data.visitationDate)}`;
+    if (data.visitationTime) s += ` from ${data.visitationTime}`;
+    funeralSentences.push(s.replace(/\.+$/, '') + '.');
+  }
+  if (data.serviceLocation || data.serviceDate || data.serviceTime) {
+    let s = 'Funeral service';
+    if (data.serviceLocation) s += ` at ${data.serviceLocation}`;
+    if (data.serviceDate) s += ` on ${fmtDate(data.serviceDate)}`;
+    if (data.serviceTime) s += ` at ${data.serviceTime}`;
+    if (data.intermentType === 'cemetery' && data.cemeteryName) {
+      s += `, followed by interment at ${data.cemeteryName}`;
+    } else if (data.intermentType === 'cremation') {
+      s += ', followed by cremation';
+    }
+    funeralSentences.push(s.replace(/\.+$/, '') + '.');
+  } else if (data.intermentType === 'cemetery' && data.cemeteryName) {
+    funeralSentences.push(`Interment at ${data.cemeteryName}.`);
+  } else if (data.intermentType === 'cremation') {
+    funeralSentences.push('Cremation to follow.');
+  }
+  const funeralParagraph = funeralSentences.join(' ');
+
+  // --- Closing paragraph ---
+  const closingSentences = [];
+  if (data.specialThanks) {
+    closingSentences.push(`Special thanks to ${data.specialThanks}.`);
+  }
+  if (data.memorialDonations) {
+    closingSentences.push(`If desired, donations in memory of ${data.firstName || fullName || 'the family'} can be made to ${data.memorialDonations}.`);
+  }
+  if (data.condolencesUrl) {
+    let url = data.condolencesUrl;
+    closingSentences.push(`Online condolences may be made at ${url}.`);
+  }
+  const closingParagraph = closingSentences.join(' ');
+
+  return { fullName, paragraphs: [bio, lifeParagraph, memorableParagraph, funeralParagraph, closingParagraph].filter(Boolean) };
+}
+
+/* =========================================================================
+   RENDER
+   ========================================================================= */
+function render(){
+  const data = collectData();
+  const { fullName, paragraphs } = generate(data);
+
+  document.getElementById('previewName').textContent = fullName ? fullName.toUpperCase() : '';
+
+  const body = document.getElementById('previewBody');
+  if (paragraphs.length === 0) {
+    body.innerHTML = '<p class="placeholder">Your obituary will appear here as you fill in the fields on the left.</p>';
+  } else {
+    body.innerHTML = paragraphs.map(p => `<p>${p}</p>`).join('');
+  }
+
+  const wordCount = paragraphs.join(' ').split(/\s+/).filter(Boolean).length;
+  document.getElementById('wordCount').textContent = wordCount ? `${wordCount} words` : '';
+}
+
+function currentText(){
+  const data = collectData();
+  const { fullName, paragraphs } = generate(data);
+  return (fullName ? fullName.toUpperCase() + '\n\n' : '') + paragraphs.join('\n\n');
+}
+
+/* Wire up live updates */
+document.querySelectorAll('input, textarea, select').forEach(el => {
+  el.addEventListener('input', render);
+  el.addEventListener('change', render);
+});
+
+/* Actions */
+function showToast(msg){
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 1600);
+}
+
+document.getElementById('copyBtn').addEventListener('click', () => {
+  navigator.clipboard.writeText(currentText()).then(() => showToast('Copied to clipboard'));
+});
+
+document.getElementById('downloadBtn').addEventListener('click', () => {
+  const data = collectData();
+  const name = [data.firstName, data.lastName].filter(Boolean).join('-') || 'obituary';
+  const blob = new Blob([currentText()], { type: 'text/plain' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `${name.toLowerCase()}-obituary.txt`;
+  a.click();
+});
+
+document.getElementById('printBtn').addEventListener('click', () => window.print());
+
+render();
+</script>
+</body>
+</html>
